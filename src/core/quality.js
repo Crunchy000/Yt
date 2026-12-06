@@ -41,7 +41,11 @@ export function shortInfo(video) {
 const BAIT = [
   [0.3, ['you wont believe', 'you will not believe', 'gone wrong', 'gone sexual', 'will shock you', 'shocked everyone', 'left everyone speechless', 'what happens next', 'what happened next', 'doctors hate', 'this one trick', 'one weird trick', 'not clickbait', 'no clickbait', 'before its deleted', 'before it gets deleted', 'they dont want you to know', 'what they dont tell you', 'instant regret', 'instantly regrets?', 'instant karma']],
   [0.2, ['must watch', 'must see', 'wait for it', 'wait till the end', 'watch till the end', 'watch until the end', 'try not to laugh', 'try not to cry', 'oddly satisfying', 'caught on camera', 'caught on cctv', 'free robux', 'get rich', 'make money online', 'passive income', 'number \\d+ will', 'humiliates?', 'humiliated', 'gets destroyed', 'destroys', 'emotional']],
-  [0.3, ['(?:they|scientists|nasa|experts|divers|researchers|archaeologists) (?:just |have just |finally )?(?:found|discovered|fear|warn|reveal(?:ed)?|captured|detected|uncovered) (?:something |a |an )?(?:terrifying|scary|shocking|horrifying|disturbing|mysterious|impossible|unbelievable)']],
+  [0.3, [
+    '(?:just |finally )?(?:found|discovered|captured|detected|uncovered|spotted|filmed|heard|sees?|saw) (?:something |a |an |the )?(?:terrifying|scary|creepy|shocking|horrifying|disturbing|mysterious|strange|weird|bizarre|impossible|unbelievable|unexplainable|unexplained)',
+    '(?:scientists|experts|nasa|researchers|archaeologists|doctors) (?:just )?(?:fear|warn|are (?:worried|terrified|scared|baffled|stunned|speechless)|cant explain|cannot explain|baffled|stunned|panic|in shock)',
+  ]],
+  [0.1, ['rarest \\w+ (?:on earth|in the world|ever)', '(?:on earth|in the world|in history) (?:found|discovered|revealed)', 'could (?:change|end|destroy|save) (?:everything|the world|humanity|america|life)']],
   [0.1, ['top \\d+', 'life hacks?', 'hacks', 'giveaway', 'prank', 'pranks', 'exposed', 'shocking', 'insane', 'unbelievable', 'terrifying']],
 ].map(([weight, phrases]) => [weight, phraseRegex(phrases)]);
 

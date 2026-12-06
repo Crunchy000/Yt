@@ -14,7 +14,8 @@ import { shortInfo } from './quality.js';
 // ---------------------------------------------------------------------------
 
 const AUTO_USER = /^user-[a-z0-9]{6,}$/;
-const AUTO_SUFFIX = /-[a-z]{1,2}\d[a-z]{1,2}$/;
+// YouTube's suggested handles end in a short random tail mixing letters and digits: "-q6g", "-j8n", "-ix3fm".
+const AUTO_SUFFIX = /-(?=[a-z0-9]{3,5}$)(?=[a-z]*\d)(?=\d*[a-z])[a-z0-9]{3,5}$/;
 const TRAILING_DIGITS = /\d{4,}$/;
 
 /**
@@ -104,6 +105,7 @@ const SAYS_MISLEADING = phraseRegex([
 /** "Not AI", "a real human": praise for being human-made. Blanked before the accusations are read. */
 const SAYS_HUMAN = phraseRegex([
   '(?:no|not|non|without|zero|free of|isnt|wasnt|arent|is not|was not|never) (?:any |an? |using |used )?(?:ai|chatgpt|clickbait|click bait|slop)(?: (?:slop|generated|voice|art|here|garbage|content))*',
+  '(?:doesnt|dont|didnt|does not|do not|did not|never|wont|refuses? to) (?:use|uses|used|need|rely on) (?:any )?ai',
   'real (?:person|human|voice|people)', 'actual human', 'human made', 'hand drawn', 'unlike (?:the |all the |all those |those )?ai(?: (?:slop|channels|garbage|content))?',
 ]);
 
@@ -163,12 +165,15 @@ function quote(text, likes) {
   return likes >= 2 ? `“${clipped}” (${likes} likes)` : `“${clipped}”`;
 }
 
-/** 0 = nothing, 1 = someone said it, 2 = viewers broadly agree. */
+/**
+ * 0 = nothing worth reporting, 1 = some viewers say it, 2 = viewers broadly agree.
+ * Share is by like-weight, so one heavily liked callout outweighs a dozen ignored ones.
+ */
 function strength(part, totalWeight, videosWithHit) {
   if (!part.count) return 0;
   const share = totalWeight ? part.weight / totalWeight : 0;
-  if ((part.count >= 3 && share >= 0.05) || (part.count >= 2 && part.maxLikes >= 25) || (part.count >= 2 && share >= 0.15) || videosWithHit >= 2) return 2;
-  if (part.count >= 2 || part.maxLikes >= 9) return 1;
+  if ((part.count >= 3 && share >= 0.04) || (part.count >= 2 && part.maxLikes >= 50) || (videosWithHit >= 2 && share >= 0.03)) return 2;
+  if (part.count >= 2 || part.maxLikes >= 10) return 1;
   return 0;
 }
 
@@ -257,6 +262,10 @@ export function channelReputation(channel, ctx) {
     factors.push({ points, label, code });
   };
   const { now } = ctx;
+  // Newsrooms publish many clips a day; output rate says nothing about them.
+  const ageDays = channel?.publishedAt ? (now - channel.publishedAt) / DAY : 0;
+  const news = (ctx.videos || []).filter((v) => v.categoryId === '25').length;
+  const newsroom = ageDays >= 3 * 365 && news >= 3 && news / ctx.videos.length >= 0.5;
 
   if (channel?.publishedAt) {
     const age = now - channel.publishedAt;
@@ -269,7 +278,7 @@ export function channelReputation(channel, ctx) {
     else if (days >= 6 * 365) add(12, `Channel has been around for ${words}`, 'age');
     else if (days >= 3 * 365) add(8, `Channel has been around for ${words}`, 'age');
 
-    if (channel.videoCount != null && days >= 14) {
+    if (channel.videoCount != null && days >= 14 && !newsroom) {
       const lifetime = channel.videoCount / days;
       if (lifetime > 3) add(-15, `Averages ${lifetime.toFixed(1)} uploads a day since it started`, 'output');
       else if (lifetime > 1) add(-8, `Averages ${lifetime.toFixed(1)} uploads a day since it started`, 'output');
@@ -294,7 +303,7 @@ export function channelReputation(channel, ctx) {
   }
 
   const cadence = ctx.cadence;
-  if (cadence && cadence.sample >= 3) {
+  if (cadence && cadence.sample >= 3 && !newsroom) {
     const rate = `${cadence.perDay >= 10 ? Math.round(cadence.perDay) : cadence.perDay.toFixed(1)} long videos a day`;
     if (cadence.perDay > 3) add(-20, `Publishes ${rate}`, 'cadence');
     else if (cadence.perDay > 1.5) add(-12, `Publishes ${rate}`, 'cadence');

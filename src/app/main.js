@@ -1,6 +1,7 @@
 // Sift: the app shell. Plain DOM, no framework.
 
 import { openStore } from './store.js';
+import { startPlayer, stopPlayer } from './player.js';
 import { sync, prepareVideo, evidenceFor } from './sync.js';
 import { YouTube, quotaTracker, friendlyError, DAILY_QUOTA } from '../api/youtube.js';
 import { importFiles, parsePastedChannels } from '../import/takeout.js';
@@ -138,6 +139,7 @@ function card(item, { hidden = false } = {}) {
   }
   if (verdict.ai.aboutAI && !verdict.ai.flagged) badges.push('<span class="badge">About AI</span>');
   if (verdict.ai.score >= 25 && !verdict.ai.flagged) badges.push(`<span class="badge warn">Possible AI · ${verdict.ai.score}</span>`);
+  if (v.paid) badges.push('<span class="badge warn">Paid promotion</span>');
   if (v.live === 'live') badges.push('<span class="badge bad">Live</span>');
   if (verdict.watched) badges.push('<span class="badge">Watched</span>');
   if (hidden) for (const r of verdict.reasons) badges.push(`<span class="badge bad">${esc(r.label)}</span>`);
@@ -199,7 +201,7 @@ function render() {
 }
 
 function renderFiltered(f) {
-  const order = ['ai', 'reputation', 'quality', 'shorts', 'ai-topic', 'muted', 'kids', 'duration', 'language', 'upcoming'];
+  const order = ['ai', 'reputation', 'quality', 'paid', 'shorts', 'ai-topic', 'muted', 'kids', 'duration', 'language', 'upcoming'];
   const hint = {
     ai: 'Uploader, tags, channel or viewers indicate it is AI-generated.',
     reputation: 'New channels that failed vetting.',
@@ -273,6 +275,8 @@ function renderSettings() {
       <span class="hint">Judged on clickbait titles, likes relative to views, and missing descriptions. New channels must also pass vetting.</span></div>
     <div class="field"><label for="set-shorts">Shorts</label><select id="set-shorts" data-setting="shorts">${opt('shorts', 'hide', 'Hide')}${opt('shorts', 'show', 'Show')}</select></div>
     <div class="field"><label for="set-discovery">New channels in For you</label><select id="set-discovery" data-setting="discovery">${opt('discovery', 'more', 'More (about 1 in 3)')}${opt('discovery', 'some', 'Some (about 1 in 5)')}${opt('discovery', 'off', 'None')}</select></div>
+    <label class="check"><input type="checkbox" data-setting="skipSponsors"${s.skipSponsors ? ' checked' : ''}> <span>Skip sponsor reads, self-promotion and subscribe reminders while playing (uses <a href="https://sponsor.ajay.app/" target="_blank" rel="noopener">SponsorBlock</a>)</span></label>
+    <label class="check"><input type="checkbox" data-setting="hidePaid"${s.hidePaid ? ' checked' : ''}> <span>Hide videos the creator declared as paid promotion</span></label>
     <label class="check"><input type="checkbox" data-setting="vetComments"${s.vetComments ? ' checked' : ''}> <span>Read top comments when vetting new channels (2 quota units per channel)</span></label>
     <div class="field"><label for="set-min">Minimum length (minutes, 0 for none)</label><input id="set-min" type="number" min="0" step="1" data-setting="minMinutes" value="${s.minMinutes}"></div>
     <div class="field"><label for="set-muted">Muted words</label><input id="set-muted" type="text" data-setting="mutedWords" value="${esc(s.mutedWords.join(', '))}" placeholder="reaction, prank"><span class="hint">Comma separated. Videos with these in the title or tags are hidden.</span></div>
@@ -352,7 +356,8 @@ async function runSync({ quiet = false } = {}) {
 
 function play(item) {
   const v = item.video;
-  $('#player-iframe').src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&modestbranding=1`;
+  $('#player-skip').textContent = '';
+  startPlayer($('#player-iframe'), v.id, { skip: app.settings().skipSponsors, onSkip: (msg) => ($('#player-skip').textContent = msg) });
   $('#player-title').textContent = v.title;
   $('#player-channel').textContent = item.channel?.title || v.channelTitle;
   $('#player-open').href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
@@ -369,6 +374,7 @@ function play(item) {
 }
 
 $('#player').addEventListener('close', () => {
+  stopPlayer();
   $('#player-iframe').src = 'about:blank';
   render();
 });

@@ -1,8 +1,8 @@
 // Offline app shell. API calls and thumbnails always go to the network.
-const CACHE = 'sift-v1';
+const CACHE = 'sift-v2';
 const SHELL = [
   './', 'index.html', 'styles/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
-  'src/app/main.js', 'src/app/store.js', 'src/app/sync.js', 'src/api/youtube.js', 'src/import/takeout.js', 'src/import/zip.js',
+  'src/app/main.js', 'src/app/store.js', 'src/app/sync.js', 'src/app/player.js', 'src/api/youtube.js', 'src/import/takeout.js', 'src/import/zip.js',
   'src/core/ai-detect.js', 'src/core/filter.js', 'src/core/profile.js', 'src/core/quality.js', 'src/core/rank.js', 'src/core/text.js', 'src/core/time.js', 'src/core/vetting.js',
 ];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));

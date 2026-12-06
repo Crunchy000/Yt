@@ -8,6 +8,7 @@ Your YouTube feed, built from your subscriptions and watch history, with AI-gene
 - **Subscriptions**: newest first, with the filters applied.
 - **Discover**: channels you don't follow. They come from the channels your subscriptions feature on their pages, from @mentions in your subscriptions' videos, and from searches for your top interests.
 - **Filtered**: everything that was hidden and why, with **Show anyway** and **Always allow channel**.
+- **Sponsor skipping**: sponsor reads, self-promotion and subscribe reminders inside videos are skipped automatically, using the community [SponsorBlock](https://sponsor.ajay.app/) database. Videos the creator declared as paid promotion are labelled, and can be hidden in Settings. YouTube's own pre-roll ads can't be removed from the embedded player.
 - **Why this?** on any video shows the AI check, the quality score and the channel vetting, point by point.
 
 ### How AI videos are caught

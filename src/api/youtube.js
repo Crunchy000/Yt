@@ -101,7 +101,7 @@ export class YouTube {
   async videos(ids) {
     const out = [];
     for (let i = 0; i < ids.length; i += 50) {
-      const r = await this.get('videos', { part: 'snippet,contentDetails,statistics,status,topicDetails,player,liveStreamingDetails', id: ids.slice(i, i + 50).join(','), maxWidth: 400 });
+      const r = await this.get('videos', { part: 'snippet,contentDetails,statistics,status,topicDetails,player,liveStreamingDetails,paidProductPlacementDetails', id: ids.slice(i, i + 50).join(','), maxWidth: 400 });
       out.push(...(r.items || []).map(normVideo));
     }
     return out;
@@ -212,6 +212,7 @@ export function normVideo(v) {
     kids: v.status?.madeForKids === true,
     embeddable: v.status?.embeddable !== false,
     synthetic: v.status?.containsSyntheticMedia === true,
+    paid: v.paidProductPlacementDetails?.hasPaidProductPlacement === true,
     lang: s.defaultAudioLanguage || s.defaultLanguage || null,
     topics: v.topicDetails?.topicCategories || [],
     thumb: bestThumb(s.thumbnails) || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,

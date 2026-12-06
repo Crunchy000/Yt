@@ -18,7 +18,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   mutedWords: [],
   languages: [], // ISO 639-1 codes; empty means any. Only applied to channels you do not follow.
   discovery: 'some', // off | some | more
-  vetComments: true, // read top comments when vetting a new channel
+  vetComments: true,
+  skipSponsors: true, // skip sponsor segments in the player (SponsorBlock)
+  hidePaid: false, // hide videos declared as paid promotion // read top comments when vetting a new channel
   communityLists: [], // [{ name, url, enabled }]
 });
 
@@ -32,6 +34,7 @@ export const REASONS = {
   ai: 'AI-generated',
   'ai-topic': 'About AI',
   kids: 'Made for kids',
+  paid: 'Paid promotion',
   language: 'Not in your languages',
   quality: 'Low quality',
   reputation: 'Channel did not pass vetting',
@@ -95,6 +98,7 @@ export function classify(video, ctx) {
   if (ai.flagged) add('ai', ai.signals[0]?.label);
   else if (s.hideAITopic && ai.aboutAI && !allowed) add('ai-topic');
 
+  if (s.hidePaid && video.paid && !allowed) add('paid');
   if (video.kids && (s.kids === 'all' || (s.kids === 'discover' && !followed))) add('kids');
 
   if (!followed && !allowed && s.languages?.length && video.lang) {

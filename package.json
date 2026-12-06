@@ -1,0 +1,17 @@
+{
+  "name": "sift",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A calmer YouTube feed: recommendations from your subscriptions and watch history, with AI-generated and low-quality videos filtered out. Runs entirely in your browser.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.js\"",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

@@ -275,6 +275,7 @@ function renderSettings() {
       <span class="hint">Judged on clickbait titles, likes relative to views, and missing descriptions. New channels must also pass vetting.</span></div>
     <div class="field"><label for="set-shorts">Shorts</label><select id="set-shorts" data-setting="shorts">${opt('shorts', 'hide', 'Hide')}${opt('shorts', 'show', 'Show')}</select></div>
     <div class="field"><label for="set-discovery">New channels in For you</label><select id="set-discovery" data-setting="discovery">${opt('discovery', 'more', 'More (about 1 in 3)')}${opt('discovery', 'some', 'Some (about 1 in 5)')}${opt('discovery', 'off', 'None')}</select></div>
+    <div class="field"><label for="set-playin">When you tap a video on your phone</label><select id="set-playin" data-setting="playIn">${opt('playIn', 'sift', 'Play it here (skips sponsor segments)')}${opt('playIn', 'app', 'Open it in the YouTube app')}</select></div>
     <label class="check"><input type="checkbox" data-setting="skipSponsors"${s.skipSponsors ? ' checked' : ''}> <span>Skip sponsor reads, self-promotion and subscribe reminders while playing (uses <a href="https://sponsor.ajay.app/" target="_blank" rel="noopener">SponsorBlock</a>)</span></label>
     <label class="check"><input type="checkbox" data-setting="hidePaid"${s.hidePaid ? ' checked' : ''}> <span>Hide videos the creator declared as paid promotion</span></label>
     <label class="check"><input type="checkbox" data-setting="vetComments"${s.vetComments ? ' checked' : ''}> <span>Read top comments when vetting new channels (2 quota units per channel)</span></label>
@@ -354,14 +355,19 @@ async function runSync({ quiet = false } = {}) {
   }
 }
 
-function play(item) {
-  const v = item.video;
-  $('#player-skip').textContent = '';
-  startPlayer($('#player-iframe'), v.id, { skip: app.settings().skipSponsors, onSkip: (msg) => ($('#player-skip').textContent = msg) });
-  $('#player-title').textContent = v.title;
-  $('#player-channel').textContent = item.channel?.title || v.channelTitle;
-  $('#player-open').href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
-  $('#player').showModal();
+const isAndroid = /Android/i.test(navigator.userAgent);
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const onMobile = isAndroid || isIOS;
+
+/** A link that opens the video in the YouTube app on phones, or youtube.com elsewhere. */
+function youtubeLink(id) {
+  const web = `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+  if (isAndroid) return `intent://www.youtube.com/watch?v=${encodeURIComponent(id)}#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=${encodeURIComponent(web)};end`;
+  if (isIOS) return `youtube://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+  return web;
+}
+
+function recordWatch(v) {
   const history = store.get('history', []);
   const existing = history.find((h) => h.videoId === v.id);
   if (existing) {
@@ -371,6 +377,27 @@ function play(item) {
   store.set('history', history);
   profileCache = null;
   feedsCache = null;
+}
+
+function play(item) {
+  const v = item.video;
+  if (onMobile && app.settings().playIn === 'app') {
+    recordWatch(v);
+    location.href = youtubeLink(v.id);
+    setTimeout(render, 500);
+    return;
+  }
+  $('#player-skip').textContent = '';
+  startPlayer($('#player-iframe'), v.id, { skip: app.settings().skipSponsors, onSkip: (msg) => ($('#player-skip').textContent = msg) });
+  $('#player-title').textContent = v.title;
+  $('#player-channel').textContent = item.channel?.title || v.channelTitle;
+  const open = $('#player-open');
+  open.href = youtubeLink(v.id);
+  open.textContent = onMobile ? 'Open in YouTube app' : 'Open on YouTube';
+  if (onMobile) open.removeAttribute('target');
+  open.onclick = () => $('#player').close();
+  $('#player').showModal();
+  recordWatch(v);
 }
 
 $('#player').addEventListener('close', () => {

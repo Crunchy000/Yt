@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   languages: [], // ISO 639-1 codes; empty means any. Only applied to channels you do not follow.
   discovery: 'some', // off | some | more
   vetComments: true,
+  playIn: 'sift', // sift | app: where tapping a video plays it on phones
   skipSponsors: true, // skip sponsor segments in the player (SponsorBlock)
   hidePaid: false, // hide videos declared as paid promotion // read top comments when vetting a new channel
   communityLists: [], // [{ name, url, enabled }]

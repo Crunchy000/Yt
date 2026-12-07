@@ -1,5 +1,5 @@
 // Offline app shell. API calls and thumbnails always go to the network.
-const CACHE = 'sift-v2';
+const CACHE = 'sift-v3';
 const SHELL = [
   './', 'index.html', 'styles/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'src/app/main.js', 'src/app/store.js', 'src/app/sync.js', 'src/app/player.js', 'src/api/youtube.js', 'src/import/takeout.js', 'src/import/zip.js',
